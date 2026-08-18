@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maha Lingam | Full Stack Developer & UI Designer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/devicons/devicon@2.15.1/devicon.min.css">
+    <script>
+        // Apply saved theme before first paint to avoid a flash of the wrong theme
+        (function () {
+            const saved = localStorage.getItem('theme');
+            if (saved === 'light') {
+                document.documentElement.classList.add('light');
+            }
+        })();
+    </script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: 'rgb(var(--color-primary) / <alpha-value>)',
+                        secondary: 'rgb(var(--color-secondary) / <alpha-value>)',
+                        accent: 'rgb(var(--color-accent) / <alpha-value>)',
+                        dark: 'rgb(var(--color-surface) / <alpha-value>)',
+                        darker: 'rgb(var(--color-bg) / <alpha-value>)',
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-darker text-gray-100">
+
+    <!-- Circuit-board loading screen -->
+    <div id="loader" aria-hidden="true">
+        <div class="loader-inner">
+            <svg viewBox="0 0 200 200">
+                <path class="circuit-path" d="M100 20 L100 55 M100 55 L60 55 L60 90 M100 55 L140 55 L140 90 M60 90 L60 120 L30 120 L30 150 M140 90 L140 120 L170 120 L170 150 M60 120 L100 120 L100 160 M140 120 L100 120"></path>
+                <circle class="circuit-node" cx="100" cy="20" r="4" style="animation-delay: 0.15s"></circle>
+                <circle class="circuit-node" cx="60" cy="90" r="3.5" style="animation-delay: 0.6s"></circle>
+                <circle class="circuit-node" cx="140" cy="90" r="3.5" style="animation-delay: 0.6s"></circle>
+                <circle class="circuit-node" cx="30" cy="150" r="3.5" style="animation-delay: 1.3s"></circle>
+                <circle class="circuit-node" cx="170" cy="150" r="3.5" style="animation-delay: 1.3s"></circle>
+                <circle class="circuit-node" cx="100" cy="160" r="3.5" style="animation-delay: 1.8s"></circle>
+                <rect x="82" y="95" width="36" height="30" rx="4" fill="none" stroke="rgb(var(--color-accent))" stroke-width="1.5" opacity="0" style="animation: nodePulse 0.6s ease forwards; animation-delay: 1s;"></rect>
+                <text x="100" y="115" text-anchor="middle" class="loader-chip-text" fill="rgb(var(--color-accent))" opacity="0" style="animation: nodePulse 0.6s ease forwards; animation-delay: 1.3s;">ML</text>
+            </svg>
+            <p class="loader-status">Booting Interface <span class="loader-percent" id="loader-percent">0%</span></p>
+            <div class="loader-bar-track">
+                <div class="loader-bar-fill" id="loader-bar"></div>
+            </div>
+        </div>
+    </div>
+
+    <canvas id="bg-canvas" aria-hidden="true"></canvas>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 right-0 z-50 glass-card mx-4 mt-4 px-6 py-4 rounded-2xl flex justify-between items-center max-w-7xl lg:mx-auto">
+        <div class="text-2xl font-bold gradient-text tracking-tight">ML.</div>
+        <div class="hidden md:flex space-x-8">
+            <a href="#home" class="nav-link text-gray-300 hover:text-white transition text-sm font-medium">Home</a>
+            <a href="#about" class="nav-link text-gray-300 hover:text-white transition text-sm font-medium">About</a>
+            <a href="#skills" class="nav-link text-gray-300 hover:text-white transition text-sm font-medium">Skills</a>
+            <a href="#projects" class="nav-link text-gray-300 hover:text-white transition text-sm font-medium">Projects</a>
+            <a href="#certificates" class="nav-link text-gray-300 hover:text-white transition text-sm font-medium">Certificates</a>
+            <a href="#resume" class="nav-link text-gray-300 hover:text-white transition text-sm font-medium">Resume</a>
+            <a href="#ai-tools" class="nav-link text-gray-300 hover:text-white transition text-sm font-medium">AI Tools</a>
+            <a href="#contact" class="nav-link text-gray-300 hover:text-white transition text-sm font-medium">Contact</a>
+        </div>
+        <div class="flex items-center gap-3">
+            <button onclick="toggleTheme()" aria-label="Toggle light and dark mode" class="w-10 h-10 rounded-full glass-card flex items-center justify-center hover:border-primary/50 transition">
+                <i data-lucide="moon" class="w-5 h-5 theme-icon-dark"></i>
+                <i data-lucide="sun" class="w-5 h-5 theme-icon-light hidden"></i>
+            </button>
+            <a href="#contact" class="hidden md:block btn-primary px-6 py-2 rounded-full text-sm font-semibold text-white">Hire Me</a>
+            <button onclick="toggleMobileMenu()" class="md:hidden text-white">
+                <i data-lucide="menu" class="w-6 h-6"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu -->
+    <div id="mobile-menu" class="fixed inset-0 z-40 bg-darker/95 backdrop-blur-xl transform translate-x-full md:hidden flex flex-col items-center justify-center space-y-8">
+        <button onclick="toggleMobileMenu()" class="absolute top-6 right-6 text-white">
+            <i data-lucide="x" class="w-8 h-8"></i>
+        </button>
+        <a href="#home" onclick="toggleMobileMenu()" class="text-3xl font-bold text-white hover:text-primary transition">Home</a>
+        <a href="#about" onclick="toggleMobileMenu()" class="text-3xl font-bold text-white hover:text-primary transition">About</a>
+        <a href="#skills" onclick="toggleMobileMenu()" class="text-3xl font-bold text-white hover:text-primary transition">Skills</a>
+        <a href="#projects" onclick="toggleMobileMenu()" class="text-3xl font-bold text-white hover:text-primary transition">Projects</a>
+        <a href="#certificates" onclick="toggleMobileMenu()" class="text-3xl font-bold text-white hover:text-primary transition">Certificates</a>
+        <a href="#resume" onclick="toggleMobileMenu()" class="text-3xl font-bold text-white hover:text-primary transition">Resume</a>
+        <a href="#ai-tools" onclick="toggleMobileMenu()" class="text-3xl font-bold text-white hover:text-primary transition">AI Tools</a>
+        <a href="#contact" onclick="toggleMobileMenu()" class="text-3xl font-bold text-white hover:text-primary transition">Contact</a>
+        <button onclick="toggleTheme()" aria-label="Toggle light and dark mode" class="mt-4 w-14 h-14 rounded-full glass-card flex items-center justify-center hover:border-primary/50 transition">
+            <i data-lucide="moon" class="w-6 h-6 theme-icon-dark"></i>
+            <i data-lucide="sun" class="w-6 h-6 theme-icon-light hidden"></i>
+        </button>
+    </div>
+
+    <!-- Hero Section -->
+    <section id="home" class="min-h-screen flex items-center justify-center relative overflow-hidden pt-20 bg-grid">
+        <div class="hero-blob w-96 h-96 bg-primary top-20 -left-20 animate-pulse"></div>
+        <div class="hero-blob w-96 h-96 bg-secondary top-40 -right-20 animate-pulse delay-1000"></div>
+        <div class="hero-blob w-80 h-80 bg-accent bottom-20 left-1/3 animate-pulse delay-2000"></div>
+        
+        <div class="container mx-auto px-6 relative z-10">
+            <div class="max-w-5xl mx-auto">
+                <div class="grid md:grid-cols-2 gap-12 items-center">
+                    <div class="scroll-reveal active">
+                        <h1 class="text-5xl md:text-7xl font-bold mb-6 leading-tight">
+                            I am a <span class="gradient-text role-rotator" id="role-rotator">ECE Student</span>
+                        </h1>
+                        <p class="text-gray-400 mb-8 leading-relaxed max-w-xl">
+                            Final-year Electronics and Communication Engineering student building at the intersection of embedded hardware and modern web software — from FPGA-driven control systems and IoT sensor networks to responsive, production-ready front ends. I turn early-stage ideas into working, testable prototypes.
+                        </p>
+                        <div class="flex flex-col sm:flex-row gap-4">
+                            <a href="#projects" class="btn-primary px-8 py-4 rounded-full font-semibold text-white inline-flex items-center justify-center gap-2">
+                                View My Work
+                                <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                            </a>
+                            <a href="https://drive.google.com/file/d/1vTRAWvXTL8vpT8pNOYB8kP_B7TIt7bqL/view?usp=drive_link" target="_blank" class="px-8 py-4 rounded-full font-semibold border-2 border-gray-700 hover:border-primary hover:bg-primary/10 transition inline-flex items-center justify-center gap-2">
+                                <i data-lucide="download" class="w-5 h-5"></i>
+                                Download Resume
+                            </a>
+                        </div>
+                        
+                        <div class="mt-10 flex gap-6">
+                            <a href="https://github.com/Mahalingam36" target="_blank" class="social-icon text-gray-400 floating" style="animation-delay: 0s">
+                                <i data-lucide="github" class="w-6 h-6"></i>
+                            </a>
+                            <a href="https://www.linkedin.com/in/mahalingamkumar" target="_blank" class="social-icon text-gray-400 floating" style="animation-delay: 0.5s">
+                                <i data-lucide="linkedin" class="w-6 h-6"></i>
+                            </a>
+                            <a href="https://instagram.com/just_a_lonivor" target="_blank" class="social-icon text-gray-400 floating" style="animation-delay: 1s">
+                                <i data-lucide="instagram" class="w-6 h-6"></i>
+                            </a>
+                            <a href="mailto:lmaha9747@gmail.com" class="social-icon text-gray-400 floating" style="animation-delay: 1.5s">
+                                <i data-lucide="mail" class="w-6 h-6"></i>
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <div class="relative scroll-reveal flex justify-center">
+                        <div class="relative w-52 h-52 md:w-64 md:h-64">
+                            <div class="absolute inset-0 rounded-full bg-gradient-to-r from-primary to-secondary opacity-20 blur-2xl"></div>
+                            <div class="relative w-full h-full rounded-full overflow-hidden border-4 border-gray-800 glow">
+                                <img src="maha.jpg" alt="Maha Lingam" class="w-full h-full object-cover">
+                            </div>
+                            <div class="pulse-ring w-full h-full top-0 left-0"></div>
+                            <div class="pulse-ring w-full h-full top-0 left-0" style="animation-delay: 1s"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="py-24 relative">
+        <div class="container mx-auto px-6">
+            <div class="max-w-4xl mx-auto text-center mb-16 scroll-reveal">
+                <h2 class="text-4xl md:text-5xl font-bold mb-6 gradient-text inline-block">About Me</h2>
+                <p class="text-gray-400 text-lg leading-relaxed">
+Electronics and Communication Engineering student passionate about bridging hardware and software through embedded systems, IoT, and web development. Skilled in building responsive websites and IoT systems with a strong foundation in UI/UX design, Industry 4.0 technologies, and NRF-based wireless systems. Eager to contribute innovative digital solutions in a dynamic tech environment.                </p>
+            </div>
+
+            <div class="max-w-4xl mx-auto mb-16 scroll-reveal">
+                <div class="glass-card p-8 rounded-2xl">
+                    <div class="flex items-start gap-4">
+                        <div class="w-12 h-12 rounded-full bg-primary/20 flex items-center justify-center flex-shrink-0">
+                            <i data-lucide="graduation-cap" class="w-6 h-6 text-primary"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold mb-1">B.E. Electronics and Communication Engineering</h3>
+                            <p class="text-gray-400 text-sm mb-1">AAA College of Engineering and Technology, Sivakasi</p>
+                            <p class="text-gray-500 text-sm">Final Year Student </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+                <div class="glass-card p-8 rounded-2xl text-center scroll-reveal hover:border-primary/50 transition">
+                    <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-primary/20 flex items-center justify-center">
+                        <i data-lucide="cpu" class="w-8 h-8 text-primary"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">Embedded &amp; IoT Systems</h3>
+                    <p class="text-gray-400 text-sm">Designing FPGA-based and microcontroller-driven systems for real-world automation and monitoring.</p>
+                </div>
+
+                <div class="glass-card p-8 rounded-2xl text-center scroll-reveal hover:border-secondary/50 transition" style="transition-delay: 0.1s">
+                    <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-secondary/20 flex items-center justify-center">
+                        <i data-lucide="code-2" class="w-8 h-8 text-secondary"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">Full Stack Development</h3>
+                    <p class="text-gray-400 text-sm">Building responsive, full-stack web applications with modern technologies and best practices.</p>
+                </div>
+
+                <div class="glass-card p-8 rounded-2xl text-center scroll-reveal hover:border-accent/50 transition" style="transition-delay: 0.2s">
+                    <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-accent/20 flex items-center justify-center">
+                        <i data-lucide="graduation-cap" class="w-8 h-8 text-accent"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">Continuous Learning</h3>
+                    <p class="text-gray-400 text-sm">Always exploring new technologies and frameworks to stay ahead in the tech landscape.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Skills Section -->
+    <section id="skills" class="py-24 bg-dark/50">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-16 scroll-reveal">
+                <h2 class="text-4xl md:text-5xl font-bold mb-4 gradient-text inline-block">Technical Skills</h2>
+                <p class="text-gray-400">Technologies I work with</p>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-8 max-w-5xl mx-auto">
+                <div class="skill-icon flex flex-col items-center gap-3 scroll-reveal" style="transition-delay: 0.0s">
+                    <div class="w-20 h-20 glass-card rounded-2xl flex items-center justify-center">
+                        <i class="devicon-html5-plain colored" style="font-size: 2.5rem;"></i>
+                    </div>
+                    <span class="text-sm font-medium">HTML5</span>
+                </div>
+
+                <div class="skill-icon flex flex-col items-center gap-3 scroll-reveal" style="transition-delay: 0.08s">
+                    <div class="w-20 h-20 glass-card rounded-2xl flex items-center justify-center">
+                        <i class="devicon-css3-plain colored" style="font-size: 2.5rem;"></i>
+                    </div>
+                    <span class="text-sm font-medium">CSS3</span>
+                </div>
+
+                <div class="skill-icon flex flex-col items-center gap-3 scroll-reveal" style="transition-delay: 0.16s">
+                    <div class="w-20 h-20 glass-card rounded-2xl flex items-center justify-center">
+                        <i class="devicon-javascript-plain colored" style="font-size: 2.5rem;"></i>
+                    </div>
+                    <span class="text-sm font-medium">JavaScript</span>
+                </div>
+
+                <div class="skill-icon flex flex-col items-center gap-3 scroll-reveal" style="transition-delay: 0.24s">
+                    <div class="w-20 h-20 glass-card rounded-2xl flex items-center justify-center">
+                        <i class="devicon-react-original colored" style="font-size: 2.5rem;"></i>
+                    </div>
+                    <span class="text-sm font-medium">React</span>
+                </div>
+
+                <div class="skill-icon flex flex-col items-center gap-3 scroll-reveal" style="transition-delay: 0.32s">
+                    <div class="w-20 h-20 glass-card rounded-2xl flex items-center justify-center">
+                        <i class="devicon-nodejs-plain colored" style="font-size: 2.5rem;"></i>
+                    </div>
+                    <span class="text-sm font-medium">Node.js</span>
+                </div>
+
+                <div class="skill-icon flex flex-col items-center gap-3 scroll-reveal" style="transition-delay: 0.4s">
+                    <div class="w-20 h-20 glass-card rounded-2xl flex items-center justify-center">
+                        <i class="devicon-mysql-plain colored" style="font-size: 2.5rem;"></i>
+                    </div>
+                    <span class="text-sm font-medium">MySQL</span>
+                </div>
+
+                <div class="skill-icon flex flex-col items-center gap-3 scroll-reveal" style="transition-delay: 0.48s">
+                    <div class="w-20 h-20 glass-card rounded-2xl flex items-center justify-center">
+                        <i class="devicon-java-plain colored" style="font-size: 2.5rem;"></i>
+                    </div>
+                    <span class="text-sm font-medium">Java</span>
+                </div>
+
+                <div class="skill-icon flex flex-col items-center gap-3 scroll-reveal" style="transition-delay: 0.56s">
+                    <div class="w-20 h-20 glass-card rounded-2xl flex items-center justify-center">
+                        <i class="devicon-git-plain colored" style="font-size: 2.5rem;"></i>
+                    </div>
+                    <span class="text-sm font-medium">Git</span>
+                </div>
+
+                <div class="skill-icon flex flex-col items-center gap-3 scroll-reveal" style="transition-delay: 0.64s">
+                    <div class="w-20 h-20 glass-card rounded-2xl flex items-center justify-center">
+                        <i class="devicon-github-original" style="font-size: 2.5rem; color: rgb(var(--text-primary));"></i>
+                    </div>
+                    <span class="text-sm font-medium">GitHub</span>
+                </div>
+
+                <div class="skill-icon flex flex-col items-center gap-3 scroll-reveal" style="transition-delay: 0.72s">
+                    <div class="w-20 h-20 glass-card rounded-2xl flex items-center justify-center">
+                        <i data-lucide="sparkles" class="w-9 h-9" style="color: rgb(var(--color-primary));"></i>
+                    </div>
+                    <span class="text-sm font-medium">AI-Based Web Dev</span>
+                </div>
+
+                <div class="skill-icon flex flex-col items-center gap-3 scroll-reveal" style="transition-delay: 0.8s">
+                    <div class="w-20 h-20 glass-card rounded-2xl flex items-center justify-center">
+                        <i class="devicon-netlify-plain colored" style="font-size: 2.5rem;"></i>
+                    </div>
+                    <span class="text-sm font-medium">Web Deployment</span>
+                </div>
+
+                <div class="skill-icon flex flex-col items-center gap-3 scroll-reveal" style="transition-delay: 0.88s">
+                    <div class="w-20 h-20 glass-card rounded-2xl flex items-center justify-center">
+                        <i data-lucide="radio-tower" class="w-9 h-9" style="color: rgb(var(--color-primary));"></i>
+                    </div>
+                    <span class="text-sm font-medium">IoT / LoRa</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Projects Section -->
+    <section id="projects" class="py-24">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-16 scroll-reveal">
+                <h2 class="text-4xl md:text-5xl font-bold mb-4 gradient-text inline-block">Featured Projects</h2>
+                <p class="text-gray-400">Some of my recent work with unique designs</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl mx-auto">
+
+                <!-- Project 6: BeatRescue — Signature Final Year Project -->
+                <div class="project-card-6 signature-card glass-card rounded-2xl overflow-hidden scroll-reveal relative">
+                    <span class="signature-ribbon">★ Signature Project</span>
+                    <div class="h-48 bg-gradient-to-br from-red-950 to-black relative overflow-hidden group">
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <i data-lucide="activity" class="w-20 h-20 text-red-800 group-hover:text-red-500 transition duration-500"></i>
+                        </div>
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent"></div>
+                        <div class="absolute bottom-4 left-4 flex gap-2 flex-wrap">
+                            <span class="px-3 py-1 bg-primary/20 backdrop-blur-sm rounded-full text-xs font-medium text-primary border border-primary/30">Final Year Project</span>
+                            <span class="px-3 py-1 bg-red-500/20 backdrop-blur-sm rounded-full text-xs font-medium text-red-400 border border-red-500/20">Disaster Tech</span>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold mb-2">BeatRescue – AI-Powered Rescue After the Earth Auake</h3>
+                        <p class="text-gray-400 text-sm mb-4">An intelligent that us to rescue the people after they stuck under the collied area. Geophone sensors capture low-frequency seismic movement, processed in real time on an ESP32-S3 using FFT-based vibration analysis, multi-level risk classification, and long-range LoRa alerts via buzzers, LEDs, and a monitoring dashboard — built for standalone, low-cost deployment in earthquake happened regions, and mining areas.</p>
+                        <div class="flex gap-2 flex-wrap mb-4">
+                            <span class="px-3 py-1 bg-gray-800 rounded-lg text-xs">ESP32-S3</span>
+                            <span class="px-3 py-1 bg-gray-800 rounded-lg text-xs">Geophone Sensor</span>
+                            <span class="px-3 py-1 bg-gray-800 rounded-lg text-xs">LoRa</span>
+                            <span class="px-3 py-1 bg-gray-800 rounded-lg text-xs">FFT Signal Processing</span>
+                            <span class="px-3 py-1 bg-gray-800 rounded-lg text-xs">Embedded IoT</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Project 7: LoRa Smart Notice Board -->
+                <div class="project-card-7 glass-card rounded-2xl overflow-hidden scroll-reveal" style="transition-delay: 0.05s">
+                    <div class="h-48 bg-gradient-to-br from-teal-900/50 to-cyan-900/50 relative overflow-hidden group">
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <i data-lucide="radio-tower" class="w-20 h-20 text-teal-800 group-hover:text-teal-500 transition duration-500"></i>
+                        </div>
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent"></div>
+                        <div class="absolute bottom-4 left-4 flex gap-2 flex-wrap">
+                            <span class="px-3 py-1 bg-teal-500/20 backdrop-blur-sm rounded-full text-xs font-medium text-teal-400 border border-teal-500/20">IoT</span>
+                            <span class="px-3 py-1 bg-cyan-500/20 backdrop-blur-sm rounded-full text-xs font-medium text-cyan-400 border border-cyan-500/20">Hackathon</span>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold mb-2">LoRa Smart Notice Board</h3>
+                        <p class="text-gray-400 text-sm mb-4">A long-range wireless notice board using dual ESP32 units and HC-12 LoRa modules with a Nextion HMI display, relaying messages over a Bluetooth-to-LoRa-to-UART chain. Proposed for MSME Idea Hackathon 6.0.</p>
+                        <div class="flex gap-2 flex-wrap mb-4">
+                            <span class="px-3 py-1 bg-gray-800 rounded-lg text-xs">ESP32</span>
+                            <span class="px-3 py-1 bg-gray-800 rounded-lg text-xs">LoRa (HC-12)</span>
+                            <span class="px-3 py-1 bg-gray-800 rounded-lg text-xs">Nextion HMI</span>
+                            <span class="px-3 py-1 bg-gray-800 rounded-lg text-xs">Bluetooth</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Project 1: Range Rover -->
+                <div class="project-card-1 glass-card rounded-2xl overflow-hidden scroll-reveal">
+                    <div class="h-48 bg-gradient-to-br from-gray-800 to-gray-900 relative overflow-hidden group">
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <i data-lucide="car" class="w-20 h-20 text-gray-700 group-hover:text-primary transition duration-500"></i>
+                        </div>
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent"></div>
+                        <div class="absolute bottom-4 left-4">
+                            <span class="px-3 py-1 bg-primary/20 backdrop-blur-sm rounded-full text-xs font-medium text-primary border border-primary/20">Automotive</span>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold mb-2">Range Rover Showcase</h3>
+                        <p class="text-gray-400 text-sm mb-4">A sleek automotive showcase website featuring Range Rover vehicles with modern UI and smooth animations.</p>
+                        <div class="flex gap-2 flex-wrap mb-4">
+                            <span class="px-3 py-1 bg-gray-800 rounded-lg text-xs">HTML</span>
+                            <span class="px-3 py-1 bg-gray-800 rounded-lg text-xs">CSS</span>
+                            <span class="px-3 py-1 bg-gray-800 rounded-lg text-xs">JavaScript</span>
+                        </div>
+                        <div class="flex gap-3">
+                            <a href="https://rangerrover.neocities.org/" target="_blank" class="flex-1 btn-primary py-2 rounded-lg text-sm font-semibold text-white text-center inline-flex items-center justify-center gap-2">
+                                <i data-lucide="external-link" class="w-4 h-4"></i> Live Demo
+                            </a>
+                            <a href="https://github.com/Mahalingam36" target="_blank" class="flex-1 border border-gray-700 py-2 rounded-lg text-sm font-semibold hover:border-primary hover:bg-primary/10 transition text-center inline-flex items-center justify-center gap-2">
+                                <i data-lucide="github" class="w-4 h-4"></i> Code
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Project 2: Tea Kadai -->
+                <div class="project-card-2 glass-card rounded-2xl overflow-hidden scroll-reveal" style="transition-delay: 0.1s">
+                    <div class="h-48 bg-gradient-to-br from-amber-900/50 to-orange-900/50 relative overflow-hidden group">
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <i data-lucide="coffee" class="w-20 h-20 text-amber-800 group-hover:text-amber-600 transition duration-500"></i>
+                        </div>
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent"></div>
+                        <div class="absolute bottom-4 left-4">
+                            <span class="px-3 py-1 bg-amber-500/20 backdrop-blur-sm rounded-full text-xs font-medium text-amber-400 border border-amber-500/20">Food & Beverage</span>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold mb-2">Tea Kadai</h3>
+                        <p class="text-gray-400 text-sm mb-4">A vibrant tea shop website showcasing traditional beverages with cultural aesthetics and responsive design.</p>
+                        <div class="flex gap-2 flex-wrap mb-4">
+                            <span class="px-3 py-1 bg-gray-800 rounded-lg text-xs">HTML</span>
+                            <span class="px-3 py-1 bg-gray-800 rounded-lg text-xs">CSS</span>
+                            <span class="px-3 py-1 bg-gray-800 rounded-lg text-xs">Responsive</span>
+                        </div>
+                        <div class="flex gap-3">
+                            <a href="https://teakadai.neocities.org" target="_blank" class="flex-1 btn-primary py-2 rounded-lg text-sm font-semibold text-white text-center inline-flex items-center justify-center gap-2">
+                                <i data-lucide="external-link" class="w-4 h-4"></i> Live Demo
+                            </a>
+                            <a href="https://github.com/Mahalingam36" target="_blank" class="flex-1 border border-gray-700 py-2 rounded-lg text-sm font-semibold hover:border-primary hover:bg-primary/10 transition text-center inline-flex items-center justify-center gap-2">
+                                <i data-lucide="github" class="w-4 h-4"></i> Code
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Project 3: Petrol Bunk -->
+                <div class="project-card-3 glass-card rounded-2xl overflow-hidden scroll-reveal" style="transition-delay: 0.2s">
+                    <div class="h-48 bg-gradient-to-br from-red-900/50 to-orange-900/50 relative overflow-hidden group">
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <i data-lucide="fuel" class="w-20 h-20 text-red-900 group-hover:text-red-600 transition duration-500"></i>
+                        </div>
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent"></div>
+                        <div class="absolute bottom-4 left-4">
+                            <span class="px-3 py-1 bg-red-500/20 backdrop-blur-sm rounded-full text-xs font-medium text-red-400 border border-red-500/20">Service</span>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold mb-2">Petrol Bunk Manager</h3>
+                        <p class="text-gray-400 text-sm mb-4">A fuel station management interface with transaction tracking and inventory management features.</p>
+                        <div class="flex gap-2 flex-wrap mb-4">
+                            <span class="px-3 py-1 bg-gray-800 rounded-lg text-xs">HTML</span>
+                            <span class="px-3 py-1 bg-gray-800 rounded-lg text-xs">CSS</span>
+                            <span class="px-3 py-1 bg-gray-800 rounded-lg text-xs">JavaScript</span>
+                        </div>
+                        <div class="flex gap-3">
+                            <a href="https://mahalingam36.github.io/Petrol-bunk/" target="_blank" class="flex-1 btn-primary py-2 rounded-lg text-sm font-semibold text-white text-center inline-flex items-center justify-center gap-2">
+                                <i data-lucide="external-link" class="w-4 h-4"></i> Live Demo
+                            </a>
+                            <a href="https://github.com/Mahalingam36/Petrol-bunk" target="_blank" class="flex-1 border border-gray-700 py-2 rounded-lg text-sm font-semibold hover:border-primary hover:bg-primary/10 transition text-center inline-flex items-center justify-center gap-2">
+                                <i data-lucide="github" class="w-4 h-4"></i> Code
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Project 4: Recipe Tips -->
+                <div class="project-card-4 glass-card rounded-2xl overflow-hidden scroll-reveal" style="transition-delay: 0.3s">
+                    <div class="h-48 bg-gradient-to-br from-green-900/50 to-emerald-900/50 relative overflow-hidden group">
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <i data-lucide="chef-hat" class="w-20 h-20 text-green-900 group-hover:text-green-600 transition duration-500"></i>
+                        </div>
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent"></div>
+                        <div class="absolute bottom-4 left-4">
+                            <span class="px-3 py-1 bg-green-500/20 backdrop-blur-sm rounded-full text-xs font-medium text-green-400 border border-green-500/20">Culinary</span>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold mb-2">My Recipe Tips</h3>
+                        <p class="text-gray-400 text-sm mb-4">A recipe sharing platform with categorized cooking tips, ingredient lists, and step-by-step guides.</p>
+                        <div class="flex gap-2 flex-wrap mb-4">
+                            <span class="px-3 py-1 bg-gray-800 rounded-lg text-xs">HTML</span>
+                            <span class="px-3 py-1 bg-gray-800 rounded-lg text-xs">CSS</span>
+                            <span class="px-3 py-1 bg-gray-800 rounded-lg text-xs">JavaScript</span>
+                        </div>
+                        <div class="flex gap-3">
+                            <a href="https://mahalingam36.github.io/My-Recipe-Tips-/home.html" target="_blank" class="flex-1 btn-primary py-2 rounded-lg text-sm font-semibold text-white text-center inline-flex items-center justify-center gap-2">
+                                <i data-lucide="external-link" class="w-4 h-4"></i> Live Demo
+                            </a>
+                            <a href="https://github.com/Mahalingam36/My-Recipe-Tips-" target="_blank" class="flex-1 border border-gray-700 py-2 rounded-lg text-sm font-semibold hover:border-primary hover:bg-primary/10 transition text-center inline-flex items-center justify-center gap-2">
+                                <i data-lucide="github" class="w-4 h-4"></i> Code
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Project 5: DeepBlue Deals (Mini Project) -->
+                <div class="project-card-5 glass-card rounded-2xl overflow-hidden scroll-reveal" style="transition-delay: 0.4s">
+                    <div class="h-48 bg-gradient-to-br from-blue-900/50 to-cyan-900/50 relative overflow-hidden group">
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <i data-lucide="shopping-bag" class="w-20 h-20 text-blue-900 group-hover:text-blue-600 transition duration-500"></i>
+                        </div>
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent"></div>
+                        <div class="absolute bottom-4 left-4 flex gap-2">
+                            <span class="px-3 py-1 bg-blue-500/20 backdrop-blur-sm rounded-full text-xs font-medium text-blue-400 border border-blue-500/20">E-Commerce</span>
+                            <span class="px-3 py-1 bg-cyan-500/20 backdrop-blur-sm rounded-full text-xs font-medium text-cyan-400 border border-cyan-500/20">Mini Project</span>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold mb-2">DeepBlue Deals</h3>
+                        <p class="text-gray-400 text-sm mb-4">An e-commerce mini project featuring product listings, cart functionality, and deal highlights with modern UI.</p>
+                        <div class="flex gap-2 flex-wrap mb-4">
+                            <span class="px-3 py-1 bg-gray-800 rounded-lg text-xs">HTML</span>
+                            <span class="px-3 py-1 bg-gray-800 rounded-lg text-xs">CSS</span>
+                            <span class="px-3 py-1 bg-gray-800 rounded-lg text-xs">JavaScript</span>
+                            <span class="px-3 py-1 bg-gray-800 rounded-lg text-xs">UI/UX</span>
+                        </div>
+                        <div class="flex gap-3">
+                            <a href="https://mahalingam36.github.io/Deepblue-deals/" target="_blank" class="flex-1 btn-primary py-2 rounded-lg text-sm font-semibold text-white text-center inline-flex items-center justify-center gap-2">
+                                <i data-lucide="external-link" class="w-4 h-4"></i> Live Demo
+                            </a>
+                            <a href="https://github.com/Mahalingam36/Deepblue-deals" target="_blank" class="flex-1 border border-gray-700 py-2 rounded-lg text-sm font-semibold hover:border-primary hover:bg-primary/10 transition text-center inline-flex items-center justify-center gap-2">
+                                <i data-lucide="github" class="w-4 h-4"></i> Code
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Certificates Section -->
+    <section id="certificates" class="py-24 bg-dark/50">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-16 scroll-reveal">
+                <h2 class="text-4xl md:text-5xl font-bold mb-4 gradient-text inline-block">Certifications</h2>
+                <p class="text-gray-400">25 certifications spanning embedded systems, AI, web development, and academic honours</p>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5 max-w-7xl mx-auto">
+                <a href="https://drive.google.com/file/d/1qxiZoSuvuiyrxrBmkEIANYUh-4_5Y9rG/view?usp=drivesdk" target="_blank" class="certificate-card glass-card rounded-xl overflow-hidden scroll-reveal block" style="transition-delay: 0.0s">
+                    <div class="h-40 bg-gray-900 relative overflow-hidden">
+                        <img src="https://drive.google.com/thumbnail?id=1qxiZoSuvuiyrxrBmkEIANYUh-4_5Y9rG&sz=w800" alt="IETE Students Forum Certificate" loading="lazy" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='<div class=\'w-full h-full flex items-center justify-center\'><i data-lucide=\'file-badge-2\' class=\'w-10 h-10 text-gray-600\'></i></div>'; if(window.lucide) lucide.createIcons();">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"></div>
+                        <span class="absolute top-2 right-2 text-[10px] px-2 py-0.5 rounded-full bg-black/60 text-gray-300 backdrop-blur-sm">#01</span>
+                    </div>
+                    <div class="p-5">
+                        <h3 class="font-bold mb-1 text-sm leading-snug">IETE Students Forum Certificate</h3>
+                        <p class="text-gray-400 text-xs mb-1">The Institution of Electronics and Telecommunication Engineers (IETE)</p>
+                        <p class="text-gray-500 text-xs mb-3">Valid Feb 2026 - Feb 2028</p>
+                        <span class="text-xs text-primary flex items-center gap-1">
+                            <i data-lucide="external-link" class="w-3 h-3"></i> View Certificate
+                        </span>
+                    </div>
+                </a>
+                <a href="https://drive.google.com/file/d/1nghNjo0Fd645eyzm5aiXeNVUQ7BVJbOH/view?usp=drivesdk" target="_blank" class="certificate-card glass-card rounded-xl overflow-hidden scroll-reveal block" style="transition-delay: 0.08s">
+                    <div class="h-40 bg-gray-900 relative overflow-hidden">
+                        <img src="https://drive.google.com/thumbnail?id=1nghNjo0Fd645eyzm5aiXeNVUQ7BVJbOH&sz=w800" alt="Introduction to Retrieval Augmented Generation" loading="lazy" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='<div class=\'w-full h-full flex items-center justify-center\'><i data-lucide=\'file-badge-2\' class=\'w-10 h-10 text-gray-600\'></i></div>'; if(window.lucide) lucide.createIcons();">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"></div>
+                        <span class="absolute top-2 right-2 text-[10px] px-2 py-0.5 rounded-full bg-black/60 text-gray-300 backdrop-blur-sm">#02</span>
+                    </div>
+                    <div class="p-5">
+                        <h3 class="font-bold mb-1 text-sm leading-snug">Introduction to Retrieval Augmented Generation</h3>
+                        <p class="text-gray-400 text-xs mb-1">IBM SkillsBuild</p>
+                        <p class="text-gray-500 text-xs mb-3">Completed 17 Dec 2025</p>
+                        <span class="text-xs text-primary flex items-center gap-1">
+                            <i data-lucide="external-link" class="w-3 h-3"></i> View Certificate
+                        </span>
+                    </div>
+                </a>
+                <a href="https://drive.google.com/file/d/1uqsGqCyfChYGbhUkRLQwPVr70ZNsJ82X/view?usp=drivesdk" target="_blank" class="certificate-card glass-card rounded-xl overflow-hidden scroll-reveal block" style="transition-delay: 0.16s">
+                    <div class="h-40 bg-gray-900 relative overflow-hidden">
+                        <img src="https://drive.google.com/thumbnail?id=1uqsGqCyfChYGbhUkRLQwPVr70ZNsJ82X&sz=w800" alt="Google Analytics Certification" loading="lazy" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='<div class=\'w-full h-full flex items-center justify-center\'><i data-lucide=\'file-badge-2\' class=\'w-10 h-10 text-gray-600\'></i></div>'; if(window.lucide) lucide.createIcons();">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"></div>
+                        <span class="absolute top-2 right-2 text-[10px] px-2 py-0.5 rounded-full bg-black/60 text-gray-300 backdrop-blur-sm">#03</span>
+                    </div>
+                    <div class="p-5">
+                        <h3 class="font-bold mb-1 text-sm leading-snug">Google Analytics Certification</h3>
+                        <p class="text-gray-400 text-xs mb-1">Google</p>
+                        <p class="text-gray-500 text-xs mb-3">Issued 13 Dec 2025 - Expiry 13 Dec 2026</p>
+                        <span class="text-xs text-primary flex items-center gap-1">
+                            <i data-lucide="external-link" class="w-3 h-3"></i> View Certificate
+                        </span>
+                    </div>
+                </a>
+                <a href="https://drive.google.com/file/d/1LvjikBfL2fq9cNZKn1z7awFtHoqdsjZw/view?usp=drivesdk" target="_blank" class="certificate-card glass-card rounded-xl overflow-hidden scroll-reveal block" style="transition-delay: 0.24s">
+                    <div class="h-40 bg-gray-900 relative overflow-hidden">
+                        <img src="https://drive.google.com/thumbnail?id=1LvjikBfL2fq9cNZKn1z7awFtHoqdsjZw&sz=w800" alt="NRF Based Wireless Power Transfer for IoT Devices" loading="lazy" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='<div class=\'w-full h-full flex items-center justify-center\'><i data-lucide=\'file-badge-2\' class=\'w-10 h-10 text-gray-600\'></i></div>'; if(window.lucide) lucide.createIcons();">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"></div>
+                        <span class="absolute top-2 right-2 text-[10px] px-2 py-0.5 rounded-full bg-black/60 text-gray-300 backdrop-blur-sm">#04</span>
+                    </div>
+                    <div class="p-5">
+                        <h3 class="font-bold mb-1 text-sm leading-snug">NRF Based Wireless Power Transfer for IoT Devices</h3>
+                        <p class="text-gray-400 text-xs mb-1">Hashan Medicare</p>
+                        <p class="text-gray-500 text-xs mb-3">22.12.2025 to 27.12.2025</p>
+                        <span class="text-xs text-primary flex items-center gap-1">
+                            <i data-lucide="external-link" class="w-3 h-3"></i> View Certificate
+                        </span>
+                    </div>
+                </a>
+                <a href="https://drive.google.com/file/d/13XJ8njUpR8y48WZA2KluUeTG4P2RRxSo/view?usp=drivesdk" target="_blank" class="certificate-card glass-card rounded-xl overflow-hidden scroll-reveal block" style="transition-delay: 0.32s">
+                    <div class="h-40 bg-gray-900 relative overflow-hidden">
+                        <img src="https://drive.google.com/thumbnail?id=13XJ8njUpR8y48WZA2KluUeTG4P2RRxSo&sz=w800" alt="UI/UX Design Webinar" loading="lazy" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='<div class=\'w-full h-full flex items-center justify-center\'><i data-lucide=\'file-badge-2\' class=\'w-10 h-10 text-gray-600\'></i></div>'; if(window.lucide) lucide.createIcons();">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"></div>
+                        <span class="absolute top-2 right-2 text-[10px] px-2 py-0.5 rounded-full bg-black/60 text-gray-300 backdrop-blur-sm">#05</span>
+                    </div>
+                    <div class="p-5">
+                        <h3 class="font-bold mb-1 text-sm leading-snug">UI/UX Design Webinar</h3>
+                        <p class="text-gray-400 text-xs mb-1">Brand Monk Academy (NSDC)</p>
+                        <p class="text-gray-500 text-xs mb-3">30 December 2025</p>
+                        <span class="text-xs text-primary flex items-center gap-1">
+                            <i data-lucide="external-link" class="w-3 h-3"></i> View Certificate
+                        </span>
+                    </div>
+                </a>
+                <a href="https://drive.google.com/file/d/1iwRd9Yt20MhqbZik3sD5bTg39SmtJq1s/view?usp=drivesdk" target="_blank" class="certificate-card glass-card rounded-xl overflow-hidden scroll-reveal block" style="transition-delay: 0.4s">
+                    <div class="h-40 bg-gray-900 relative overflow-hidden">
+                        <img src="https://drive.google.com/thumbnail?id=1iwRd9Yt20MhqbZik3sD5bTg39SmtJq1s&sz=w800" alt="Business Boot Camp - Bharat Entrepreneurship Week" loading="lazy" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='<div class=\'w-full h-full flex items-center justify-center\'><i data-lucide=\'file-badge-2\' class=\'w-10 h-10 text-gray-600\'></i></div>'; if(window.lucide) lucide.createIcons();">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"></div>
+                        <span class="absolute top-2 right-2 text-[10px] px-2 py-0.5 rounded-full bg-black/60 text-gray-300 backdrop-blur-sm">#06</span>
+                    </div>
+                    <div class="p-5">
+                        <h3 class="font-bold mb-1 text-sm leading-snug">Business Boot Camp - Bharat Entrepreneurship Week</h3>
+                        <p class="text-gray-400 text-xs mb-1">Confederation of Indian Industry (Young Indians)</p>
+                        <p class="text-gray-500 text-xs mb-3">28 February 2025</p>
+                        <span class="text-xs text-primary flex items-center gap-1">
+                            <i data-lucide="external-link" class="w-3 h-3"></i> View Certificate
+                        </span>
+                    </div>
+                </a>
+                <a href="https://drive.google.com/file/d/1kpCXD36_QxJaD4JPlLZjtfWWsKXTb1Ip/view?usp=drivesdk" target="_blank" class="certificate-card glass-card rounded-xl overflow-hidden scroll-reveal block" style="transition-delay: 0.48s">
+                    <div class="h-40 bg-gray-900 relative overflow-hidden">
+                        <img src="https://drive.google.com/thumbnail?id=1kpCXD36_QxJaD4JPlLZjtfWWsKXTb1Ip&sz=w800" alt="Certificate of Honour - 3rd Rank, 1st Year" loading="lazy" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='<div class=\'w-full h-full flex items-center justify-center\'><i data-lucide=\'file-badge-2\' class=\'w-10 h-10 text-gray-600\'></i></div>'; if(window.lucide) lucide.createIcons();">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"></div>
+                        <span class="absolute top-2 right-2 text-[10px] px-2 py-0.5 rounded-full bg-black/60 text-gray-300 backdrop-blur-sm">#07</span>
+                    </div>
+                    <div class="p-5">
+                        <h3 class="font-bold mb-1 text-sm leading-snug">Certificate of Honour - 3rd Rank, 1st Year</h3>
+                        <p class="text-gray-400 text-xs mb-1">AAA College of Engineering and Technology</p>
+                        <p class="text-gray-500 text-xs mb-3">Academic Year 2023-2024</p>
+                        <span class="text-xs text-primary flex items-center gap-1">
+                            <i data-lucide="external-link" class="w-3 h-3"></i> View Certificate
+                        </span>
+                    </div>
+                </a>
+                <a href="https://drive.google.com/file/d/1hPwzrZVoAxF1DLvI_Hg3rWDjZnru8RGS/view?usp=drivesdk" target="_blank" class="certificate-card glass-card rounded-xl overflow-hidden scroll-reveal block" style="transition-delay: 0.56s">
+                    <div class="h-40 bg-gray-900 relative overflow-hidden">
+                        <img src="https://drive.google.com/thumbnail?id=1hPwzrZVoAxF1DLvI_Hg3rWDjZnru8RGS&sz=w800" alt="Certificate of Honour - 2nd Rank" loading="lazy" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='<div class=\'w-full h-full flex items-center justify-center\'><i data-lucide=\'file-badge-2\' class=\'w-10 h-10 text-gray-600\'></i></div>'; if(window.lucide) lucide.createIcons();">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"></div>
+                        <span class="absolute top-2 right-2 text-[10px] px-2 py-0.5 rounded-full bg-black/60 text-gray-300 backdrop-blur-sm">#08</span>
+                    </div>
+                    <div class="p-5">
+                        <h3 class="font-bold mb-1 text-sm leading-snug">Certificate of Honour - 2nd Rank</h3>
+                        <p class="text-gray-400 text-xs mb-1">AAA College of Engineering and Technology</p>
+                        <p class="text-gray-500 text-xs mb-3">Academic Year 2024-2025</p>
+                        <span class="text-xs text-primary flex items-center gap-1">
+                            <i data-lucide="external-link" class="w-3 h-3"></i> View Certificate
+                        </span>
+                    </div>
+                </a>
+                <a href="https://drive.google.com/file/d/1U1qBV5ibst9VXQRnFusPU0WZb01JLDXz/view?usp=drivesdk" target="_blank" class="certificate-card glass-card rounded-xl overflow-hidden scroll-reveal block" style="transition-delay: 0.64s">
+                    <div class="h-40 bg-gray-900 relative overflow-hidden">
+                        <img src="https://drive.google.com/thumbnail?id=1U1qBV5ibst9VXQRnFusPU0WZb01JLDXz&sz=w800" alt="ETICT 2K26 - National Conference Participation (Image Based Fine Detection)" loading="lazy" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='<div class=\'w-full h-full flex items-center justify-center\'><i data-lucide=\'file-badge-2\' class=\'w-10 h-10 text-gray-600\'></i></div>'; if(window.lucide) lucide.createIcons();">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"></div>
+                        <span class="absolute top-2 right-2 text-[10px] px-2 py-0.5 rounded-full bg-black/60 text-gray-300 backdrop-blur-sm">#09</span>
+                    </div>
+                    <div class="p-5">
+                        <h3 class="font-bold mb-1 text-sm leading-snug">ETICT 2K26 - National Conference Participation (Image Based Fine Detection)</h3>
+                        <p class="text-gray-400 text-xs mb-1">Sethu Institute of Technology</p>
+                        <p class="text-gray-500 text-xs mb-3">17 April 2026</p>
+                        <span class="text-xs text-primary flex items-center gap-1">
+                            <i data-lucide="external-link" class="w-3 h-3"></i> View Certificate
+                        </span>
+                    </div>
+                </a>
+                <a href="https://drive.google.com/file/d/1LSav0VdnbuTBZU3Bu8ni1W2Uqk9HME6s/view?usp=drivesdk" target="_blank" class="certificate-card glass-card rounded-xl overflow-hidden scroll-reveal block" style="transition-delay: 0.72s">
+                    <div class="h-40 bg-gray-900 relative overflow-hidden">
+                        <img src="https://drive.google.com/thumbnail?id=1LSav0VdnbuTBZU3Bu8ni1W2Uqk9HME6s&sz=w800" alt="Python Developer Course Certificate" loading="lazy" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='<div class=\'w-full h-full flex items-center justify-center\'><i data-lucide=\'file-badge-2\' class=\'w-10 h-10 text-gray-600\'></i></div>'; if(window.lucide) lucide.createIcons();">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"></div>
+                        <span class="absolute top-2 right-2 text-[10px] px-2 py-0.5 rounded-full bg-black/60 text-gray-300 backdrop-blur-sm">#10</span>
+                    </div>
+                    <div class="p-5">
+                        <h3 class="font-bold mb-1 text-sm leading-snug">Python Developer Course Certificate</h3>
+                        <p class="text-gray-400 text-xs mb-1">Sololearn</p>
+                        <p class="text-gray-500 text-xs mb-3">Issued 23 June 2026</p>
+                        <span class="text-xs text-primary flex items-center gap-1">
+                            <i data-lucide="external-link" class="w-3 h-3"></i> View Certificate
+                        </span>
+                    </div>
+                </a>
+                <a href="https://drive.google.com/file/d/19V0Pr_uTrkyBZVDoTXXK5AEQ5OIaFm8U/view?usp=drivesdk" target="_blank" class="certificate-card glass-card rounded-xl overflow-hidden scroll-reveal block" style="transition-delay: 0.8s">
+                    <div class="h-40 bg-gray-900 relative overflow-hidden">
+                        <img src="https://drive.google.com/thumbnail?id=19V0Pr_uTrkyBZVDoTXXK5AEQ5OIaFm8U&sz=w800" alt="Web Development Course Certificate" loading="lazy" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='<div class=\'w-full h-full flex items-center justify-center\'><i data-lucide=\'file-badge-2\' class=\'w-10 h-10 text-gray-600\'></i></div>'; if(window.lucide) lucide.createIcons();">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"></div>
+                        <span class="absolute top-2 right-2 text-[10px] px-2 py-0.5 rounded-full bg-black/60 text-gray-300 backdrop-blur-sm">#11</span>
+                    </div>
+                    <div class="p-5">
+                        <h3 class="font-bold mb-1 text-sm leading-snug">Web Development Course Certificate</h3>
+                        <p class="text-gray-400 text-xs mb-1">Sololearn</p>
+                        <p class="text-gray-500 text-xs mb-3">Issued 20 July 2026</p>
+                        <span class="text-xs text-primary flex items-center gap-1">
+                            <i data-lucide="external-link" class="w-3 h-3"></i> View Certificate
+                        </span>
+                    </div>
+                </a>
+                <a href="https://drive.google.com/file/d/1JVW0tvvsaFQG2Qoe8my104V-rMeZGTR-/view?usp=drivesdk" target="_blank" class="certificate-card glass-card rounded-xl overflow-hidden scroll-reveal block" style="transition-delay: 0.88s">
+                    <div class="h-40 bg-gray-900 relative overflow-hidden">
+                        <img src="https://drive.google.com/thumbnail?id=1JVW0tvvsaFQG2Qoe8my104V-rMeZGTR-&sz=w800" alt="Network Security" loading="lazy" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='<div class=\'w-full h-full flex items-center justify-center\'><i data-lucide=\'file-badge-2\' class=\'w-10 h-10 text-gray-600\'></i></div>'; if(window.lucide) lucide.createIcons();">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"></div>
+                        <span class="absolute top-2 right-2 text-[10px] px-2 py-0.5 rounded-full bg-black/60 text-gray-300 backdrop-blur-sm">#12</span>
+                    </div>
+                    <div class="p-5">
+                        <h3 class="font-bold mb-1 text-sm leading-snug">Network Security</h3>
+                        <p class="text-gray-400 text-xs mb-1">NPTEL / IIT Bombay</p>
+                        <p class="text-gray-500 text-xs mb-3">Jan-Apr 2025 (12 week course)</p>
+                        <span class="text-xs text-primary flex items-center gap-1">
+                            <i data-lucide="external-link" class="w-3 h-3"></i> View Certificate
+                        </span>
+                    </div>
+                </a>
+                <a href="https://drive.google.com/file/d/1_ZS-is-yRt2-fT8sNCl_xK3ebpS1X4gg/view?usp=drivesdk" target="_blank" class="certificate-card glass-card rounded-xl overflow-hidden scroll-reveal block" style="transition-delay: 0.0s">
+                    <div class="h-40 bg-gray-900 relative overflow-hidden">
+                        <img src="https://drive.google.com/thumbnail?id=1_ZS-is-yRt2-fT8sNCl_xK3ebpS1X4gg&sz=w800" alt="LTspice &amp; Hackathon Tips &amp; Tricks Workshop" loading="lazy" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='<div class=\'w-full h-full flex items-center justify-center\'><i data-lucide=\'file-badge-2\' class=\'w-10 h-10 text-gray-600\'></i></div>'; if(window.lucide) lucide.createIcons();">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"></div>
+                        <span class="absolute top-2 right-2 text-[10px] px-2 py-0.5 rounded-full bg-black/60 text-gray-300 backdrop-blur-sm">#13</span>
+                    </div>
+                    <div class="p-5">
+                        <h3 class="font-bold mb-1 text-sm leading-snug">LTspice &amp; Hackathon Tips &amp; Tricks Workshop</h3>
+                        <p class="text-gray-400 text-xs mb-1">AAA College of Engineering and Technology (IETE Student Chapter)</p>
+                        <p class="text-gray-500 text-xs mb-3">18.11.2024</p>
+                        <span class="text-xs text-primary flex items-center gap-1">
+                            <i data-lucide="external-link" class="w-3 h-3"></i> View Certificate
+                        </span>
+                    </div>
+                </a>
+                <a href="https://drive.google.com/file/d/1Pa2Lo8UwCmraUl-7eklohjKz8NjfUzo7/view?usp=drivesdk" target="_blank" class="certificate-card glass-card rounded-xl overflow-hidden scroll-reveal block" style="transition-delay: 0.08s">
+                    <div class="h-40 bg-gray-900 relative overflow-hidden">
+                        <img src="https://drive.google.com/thumbnail?id=1Pa2Lo8UwCmraUl-7eklohjKz8NjfUzo7&sz=w800" alt="VLSI Test Workshop" loading="lazy" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='<div class=\'w-full h-full flex items-center justify-center\'><i data-lucide=\'file-badge-2\' class=\'w-10 h-10 text-gray-600\'></i></div>'; if(window.lucide) lucide.createIcons();">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"></div>
+                        <span class="absolute top-2 right-2 text-[10px] px-2 py-0.5 rounded-full bg-black/60 text-gray-300 backdrop-blur-sm">#14</span>
+                    </div>
+                    <div class="p-5">
+                        <h3 class="font-bold mb-1 text-sm leading-snug">VLSI Test Workshop</h3>
+                        <p class="text-gray-400 text-xs mb-1">PSG College of Technology, Coimbatore</p>
+                        <p class="text-gray-500 text-xs mb-3">10-12 October 2025</p>
+                        <span class="text-xs text-primary flex items-center gap-1">
+                            <i data-lucide="external-link" class="w-3 h-3"></i> View Certificate
+                        </span>
+                    </div>
+                </a>
+                <a href="https://drive.google.com/file/d/1J5gXx81gW80f2WoZI6E3zXhuSvKjZeR3/view?usp=drivesdk" target="_blank" class="certificate-card glass-card rounded-xl overflow-hidden scroll-reveal block" style="transition-delay: 0.16s">
+                    <div class="h-40 bg-gray-900 relative overflow-hidden">
+                        <img src="https://drive.google.com/thumbnail?id=1J5gXx81gW80f2WoZI6E3zXhuSvKjZeR3&sz=w800" alt="Idea Hackathon" loading="lazy" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='<div class=\'w-full h-full flex items-center justify-center\'><i data-lucide=\'file-badge-2\' class=\'w-10 h-10 text-gray-600\'></i></div>'; if(window.lucide) lucide.createIcons();">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"></div>
+                        <span class="absolute top-2 right-2 text-[10px] px-2 py-0.5 rounded-full bg-black/60 text-gray-300 backdrop-blur-sm">#15</span>
+                    </div>
+                    <div class="p-5">
+                        <h3 class="font-bold mb-1 text-sm leading-snug">Idea Hackathon</h3>
+                        <p class="text-gray-400 text-xs mb-1">Ministry of Micro, Small &amp; Medium Enterprises (MSME) &amp; AAACET</p>
+                        <p class="text-gray-500 text-xs mb-3">08.11.2023 &amp; 09.11.2023</p>
+                        <span class="text-xs text-primary flex items-center gap-1">
+                            <i data-lucide="external-link" class="w-3 h-3"></i> View Certificate
+                        </span>
+                    </div>
+                </a>
+                <a href="https://drive.google.com/file/d/1IkmqG2guiY4z5JCuKrB161au8AB88qSE/view?usp=drivesdk" target="_blank" class="certificate-card glass-card rounded-xl overflow-hidden scroll-reveal block" style="transition-delay: 0.24s">
+                    <div class="h-40 bg-gray-900 relative overflow-hidden">
+                        <img src="https://drive.google.com/thumbnail?id=1IkmqG2guiY4z5JCuKrB161au8AB88qSE&sz=w800" alt="Embedded Ignition: From 8-Bit Basics to Smart Applications" loading="lazy" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='<div class=\'w-full h-full flex items-center justify-center\'><i data-lucide=\'file-badge-2\' class=\'w-10 h-10 text-gray-600\'></i></div>'; if(window.lucide) lucide.createIcons();">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"></div>
+                        <span class="absolute top-2 right-2 text-[10px] px-2 py-0.5 rounded-full bg-black/60 text-gray-300 backdrop-blur-sm">#16</span>
+                    </div>
+                    <div class="p-5">
+                        <h3 class="font-bold mb-1 text-sm leading-snug">Embedded Ignition: From 8-Bit Basics to Smart Applications</h3>
+                        <p class="text-gray-400 text-xs mb-1">Elysium Academy, Madurai</p>
+                        <p class="text-gray-500 text-xs mb-3">06 June 2026</p>
+                        <span class="text-xs text-primary flex items-center gap-1">
+                            <i data-lucide="external-link" class="w-3 h-3"></i> View Certificate
+                        </span>
+                    </div>
+                </a>
+                <a href="https://drive.google.com/file/d/1HISbXz8kUvRV3k_Qn8xnfBjmawBRI98f/view?usp=drivesdk" target="_blank" class="certificate-card glass-card rounded-xl overflow-hidden scroll-reveal block" style="transition-delay: 0.32s">
+                    <div class="h-40 bg-gray-900 relative overflow-hidden">
+                        <img src="https://drive.google.com/thumbnail?id=1HISbXz8kUvRV3k_Qn8xnfBjmawBRI98f&sz=w800" alt="NASA International Space Apps Challenge" loading="lazy" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='<div class=\'w-full h-full flex items-center justify-center\'><i data-lucide=\'file-badge-2\' class=\'w-10 h-10 text-gray-600\'></i></div>'; if(window.lucide) lucide.createIcons();">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"></div>
+                        <span class="absolute top-2 right-2 text-[10px] px-2 py-0.5 rounded-full bg-black/60 text-gray-300 backdrop-blur-sm">#17</span>
+                    </div>
+                    <div class="p-5">
+                        <h3 class="font-bold mb-1 text-sm leading-snug">NASA International Space Apps Challenge</h3>
+                        <p class="text-gray-400 text-xs mb-1">NASA</p>
+                        <p class="text-gray-500 text-xs mb-3">7-8 October 2023</p>
+                        <span class="text-xs text-primary flex items-center gap-1">
+                            <i data-lucide="external-link" class="w-3 h-3"></i> View Certificate
+                        </span>
+                    </div>
+                </a>
+                <a href="https://drive.google.com/file/d/136P5cYQ6HsRdkBK8fponWrRarLR8UGkn/view?usp=drivesdk" target="_blank" class="certificate-card glass-card rounded-xl overflow-hidden scroll-reveal block" style="transition-delay: 0.4s">
+                    <div class="h-40 bg-gray-900 relative overflow-hidden">
+                        <img src="https://drive.google.com/thumbnail?id=136P5cYQ6HsRdkBK8fponWrRarLR8UGkn&sz=w800" alt="Inplant Training" loading="lazy" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='<div class=\'w-full h-full flex items-center justify-center\'><i data-lucide=\'file-badge-2\' class=\'w-10 h-10 text-gray-600\'></i></div>'; if(window.lucide) lucide.createIcons();">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"></div>
+                        <span class="absolute top-2 right-2 text-[10px] px-2 py-0.5 rounded-full bg-black/60 text-gray-300 backdrop-blur-sm">#18</span>
+                    </div>
+                    <div class="p-5">
+                        <h3 class="font-bold mb-1 text-sm leading-snug">Inplant Training</h3>
+                        <p class="text-gray-400 text-xs mb-1">Bharat Sanchar Nigam Limited (BSNL)</p>
+                        <p class="text-gray-500 text-xs mb-3">28.01.2025 to 07.02.2025</p>
+                        <span class="text-xs text-primary flex items-center gap-1">
+                            <i data-lucide="external-link" class="w-3 h-3"></i> View Certificate
+                        </span>
+                    </div>
+                </a>
+                <a href="https://drive.google.com/file/d/1nM6IS3kVVRGPy2jGKZ9W6p9M-375lJbn/view?usp=drivesdk" target="_blank" class="certificate-card glass-card rounded-xl overflow-hidden scroll-reveal block" style="transition-delay: 0.48s">
+                    <div class="h-40 bg-gray-900 relative overflow-hidden">
+                        <img src="https://drive.google.com/thumbnail?id=1nM6IS3kVVRGPy2jGKZ9W6p9M-375lJbn&sz=w800" alt="Introduction to Generative AI" loading="lazy" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='<div class=\'w-full h-full flex items-center justify-center\'><i data-lucide=\'file-badge-2\' class=\'w-10 h-10 text-gray-600\'></i></div>'; if(window.lucide) lucide.createIcons();">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"></div>
+                        <span class="absolute top-2 right-2 text-[10px] px-2 py-0.5 rounded-full bg-black/60 text-gray-300 backdrop-blur-sm">#19</span>
+                    </div>
+                    <div class="p-5">
+                        <h3 class="font-bold mb-1 text-sm leading-snug">Introduction to Generative AI</h3>
+                        <p class="text-gray-400 text-xs mb-1">Google Cloud</p>
+                        <p class="text-gray-500 text-xs mb-3">Completed</p>
+                        <span class="text-xs text-primary flex items-center gap-1">
+                            <i data-lucide="external-link" class="w-3 h-3"></i> View Certificate
+                        </span>
+                    </div>
+                </a>
+                <a href="https://drive.google.com/file/d/1C_QzHv8SpWq4VT83HFEzwAYE4xQPfBHI/view?usp=drivesdk" target="_blank" class="certificate-card glass-card rounded-xl overflow-hidden scroll-reveal block" style="transition-delay: 0.56s">
+                    <div class="h-40 bg-gray-900 relative overflow-hidden">
+                        <img src="https://drive.google.com/thumbnail?id=1C_QzHv8SpWq4VT83HFEzwAYE4xQPfBHI&sz=w800" alt="Getting Started with Microsoft Excel" loading="lazy" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='<div class=\'w-full h-full flex items-center justify-center\'><i data-lucide=\'file-badge-2\' class=\'w-10 h-10 text-gray-600\'></i></div>'; if(window.lucide) lucide.createIcons();">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"></div>
+                        <span class="absolute top-2 right-2 text-[10px] px-2 py-0.5 rounded-full bg-black/60 text-gray-300 backdrop-blur-sm">#20</span>
+                    </div>
+                    <div class="p-5">
+                        <h3 class="font-bold mb-1 text-sm leading-snug">Getting Started with Microsoft Excel</h3>
+                        <p class="text-gray-400 text-xs mb-1">Coursera</p>
+                        <p class="text-gray-500 text-xs mb-3">Completed Dec 4, 2025</p>
+                        <span class="text-xs text-primary flex items-center gap-1">
+                            <i data-lucide="external-link" class="w-3 h-3"></i> View Certificate
+                        </span>
+                    </div>
+                </a>
+                <a href="https://drive.google.com/file/d/1c9MPFFA_V1af_bE1OrSBv7ouckf83Ou4/view?usp=drivesdk" target="_blank" class="certificate-card glass-card rounded-xl overflow-hidden scroll-reveal block" style="transition-delay: 0.64s">
+                    <div class="h-40 bg-gray-900 relative overflow-hidden">
+                        <img src="https://drive.google.com/thumbnail?id=1c9MPFFA_V1af_bE1OrSBv7ouckf83Ou4&sz=w800" alt="Galactic Problem Solver (NASA International Space Apps Challenge 2025)" loading="lazy" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='<div class=\'w-full h-full flex items-center justify-center\'><i data-lucide=\'file-badge-2\' class=\'w-10 h-10 text-gray-600\'></i></div>'; if(window.lucide) lucide.createIcons();">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"></div>
+                        <span class="absolute top-2 right-2 text-[10px] px-2 py-0.5 rounded-full bg-black/60 text-gray-300 backdrop-blur-sm">#21</span>
+                    </div>
+                    <div class="p-5">
+                        <h3 class="font-bold mb-1 text-sm leading-snug">Galactic Problem Solver (NASA International Space Apps Challenge 2025)</h3>
+                        <p class="text-gray-400 text-xs mb-1">NASA</p>
+                        <p class="text-gray-500 text-xs mb-3">2025</p>
+                        <span class="text-xs text-primary flex items-center gap-1">
+                            <i data-lucide="external-link" class="w-3 h-3"></i> View Certificate
+                        </span>
+                    </div>
+                </a>
+                <a href="https://drive.google.com/file/d/17EZO_TIM9aIoKdMJrkM3Q6kiWlRcCKGi/view?usp=drivesdk" target="_blank" class="certificate-card glass-card rounded-xl overflow-hidden scroll-reveal block" style="transition-delay: 0.72s">
+                    <div class="h-40 bg-gray-900 relative overflow-hidden">
+                        <img src="https://drive.google.com/thumbnail?id=17EZO_TIM9aIoKdMJrkM3Q6kiWlRcCKGi&sz=w800" alt="Practical Embedded Firmware Development for IOT" loading="lazy" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='<div class=\'w-full h-full flex items-center justify-center\'><i data-lucide=\'file-badge-2\' class=\'w-10 h-10 text-gray-600\'></i></div>'; if(window.lucide) lucide.createIcons();">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"></div>
+                        <span class="absolute top-2 right-2 text-[10px] px-2 py-0.5 rounded-full bg-black/60 text-gray-300 backdrop-blur-sm">#22</span>
+                    </div>
+                    <div class="p-5">
+                        <h3 class="font-bold mb-1 text-sm leading-snug">Practical Embedded Firmware Development for IOT</h3>
+                        <p class="text-gray-400 text-xs mb-1">Elysium Academy, Madurai</p>
+                        <p class="text-gray-500 text-xs mb-3">13-Jun-2026</p>
+                        <span class="text-xs text-primary flex items-center gap-1">
+                            <i data-lucide="external-link" class="w-3 h-3"></i> View Certificate
+                        </span>
+                    </div>
+                </a>
+                <a href="https://drive.google.com/file/d/1BfvLAjd2ubiYOLIh7RkFWjomq3SJGwot/view?usp=drivesdk" target="_blank" class="certificate-card glass-card rounded-xl overflow-hidden scroll-reveal block" style="transition-delay: 0.8s">
+                    <div class="h-40 bg-gray-900 relative overflow-hidden">
+                        <img src="https://drive.google.com/thumbnail?id=1BfvLAjd2ubiYOLIh7RkFWjomq3SJGwot&sz=w800" alt="Programming Basics" loading="lazy" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='<div class=\'w-full h-full flex items-center justify-center\'><i data-lucide=\'file-badge-2\' class=\'w-10 h-10 text-gray-600\'></i></div>'; if(window.lucide) lucide.createIcons();">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"></div>
+                        <span class="absolute top-2 right-2 text-[10px] px-2 py-0.5 rounded-full bg-black/60 text-gray-300 backdrop-blur-sm">#23</span>
+                    </div>
+                    <div class="p-5">
+                        <h3 class="font-bold mb-1 text-sm leading-snug">Programming Basics</h3>
+                        <p class="text-gray-400 text-xs mb-1">Great Learning Academy</p>
+                        <p class="text-gray-500 text-xs mb-3">October 2024</p>
+                        <span class="text-xs text-primary flex items-center gap-1">
+                            <i data-lucide="external-link" class="w-3 h-3"></i> View Certificate
+                        </span>
+                    </div>
+                </a>
+
+                <a href="https://drive.google.com/file/d/1sZkiL01zHV9src54RgAMCfevdOFbfQzx/view?usp=drive_link" target="_blank" class="certificate-card glass-card rounded-xl overflow-hidden scroll-reveal block" style="transition-delay: 0.88s">
+                    <div class="h-40 bg-gray-900 relative overflow-hidden">
+                        <img src="https://drive.google.com/thumbnail?id=1sZkiL01zHV9src54RgAMCfevdOFbfQzx&sz=w800" alt="Sri Sakthi Hackathon Participation" loading="lazy" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='<div class=\'w-full h-full flex items-center justify-center\'><i data-lucide=\'file-badge-2\' class=\'w-10 h-10 text-gray-600\'></i></div>'; if(window.lucide) lucide.createIcons();">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"></div>
+                        <span class="absolute top-2 right-2 text-[10px] px-2 py-0.5 rounded-full bg-black/60 text-gray-300 backdrop-blur-sm">#24</span>
+                    </div>
+                    <div class="p-5">
+                        <h3 class="font-bold mb-1 text-sm leading-snug">Sri Sakthi Hackathon Participation</h3>
+                        <p class="text-gray-400 text-xs mb-1">Sri Sakthi Institute of Engineering and Technology</p>
+                        <p class="text-gray-500 text-xs mb-3">Hackathon Participation</p>
+                        <span class="text-xs text-primary flex items-center gap-1">
+                            <i data-lucide="external-link" class="w-3 h-3"></i> View Certificate
+                        </span>
+                    </div>
+                </a>
+
+                <a href="https://drive.google.com/file/d/1sgzt1WK4VInC0cx6WjDmemNFLPuBVwrB/view?usp=drive_link" target="_blank" class="certificate-card glass-card rounded-xl overflow-hidden scroll-reveal block" style="transition-delay: 0.96s">
+                    <div class="h-40 bg-gray-900 relative overflow-hidden">
+                        <img src="https://drive.google.com/thumbnail?id=1sgzt1WK4VInC0cx6WjDmemNFLPuBVwrB&sz=w800" alt="Introduction to Java" loading="lazy" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='<div class=\'w-full h-full flex items-center justify-center\'><i data-lucide=\'file-badge-2\' class=\'w-10 h-10 text-gray-600\'></i></div>'; if(window.lucide) lucide.createIcons();">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"></div>
+                        <span class="absolute top-2 right-2 text-[10px] px-2 py-0.5 rounded-full bg-black/60 text-gray-300 backdrop-blur-sm">#25</span>
+                    </div>
+                    <div class="p-5">
+                        <h3 class="font-bold mb-1 text-sm leading-snug">Introduction to Java</h3>
+                        <p class="text-gray-400 text-xs mb-1">Sololearn</p>
+                        <p class="text-gray-500 text-xs mb-3">Course Completion</p>
+                        <span class="text-xs text-primary flex items-center gap-1">
+                            <i data-lucide="external-link" class="w-3 h-3"></i> View Certificate
+                        </span>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Resume Section -->
+    <section id="resume" class="py-24 bg-dark/50">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-16 scroll-reveal">
+                <h2 class="text-4xl md:text-5xl font-bold mb-4 gradient-text inline-block">Resume</h2>
+                <p class="text-gray-400">Preview it below, or grab a copy for your records</p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto items-stretch">
+                <div class="md:col-span-2 glass-card rounded-2xl overflow-hidden scroll-reveal">
+                    <iframe
+                        src="https://drive.google.com/file/d/1vTRAWvXTL8vpT8pNOYB8kP_B7TIt7bqL/view?usp=drive_link"
+                        class="w-full"
+                        style="height: 520px; border: 0;"
+                        allow="autoplay"
+                        title="Maha Lingam Resume Preview">
+                    </iframe>
+                </div>
+
+                <div class="glass-card rounded-2xl p-8 flex flex-col justify-center scroll-reveal" style="transition-delay: 0.1s">
+                    <div class="w-14 h-14 rounded-xl bg-primary/20 flex items-center justify-center mb-5">
+                        <i data-lucide="file-text" class="w-7 h-7 text-primary"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">Maha Lingam</h3>
+                    <p class="text-gray-400 text-sm mb-6">B.E. ECE &middot; AAA College of Engineering and Technology, Sivakasi &middot; Final Year</p>
+                    <div class="flex flex-col gap-3">
+                        <a href="https://drive.google.com/file/d/1vTRAWvXTL8vpT8pNOYB8kP_B7TIt7bqL/view?usp=drive_link" class="btn-primary py-3 rounded-lg text-sm font-semibold text-white text-center inline-flex items-center justify-center gap-2">
+                            <i data-lucide="download" class="w-4 h-4"></i> Download PDF
+                        </a>
+                        <a href="https://drive.google.com/file/d/1vTRAWvXTL8vpT8pNOYB8kP_B7TIt7bqL/view?usp=drive_link" target="_blank" class="border border-gray-700 py-3 rounded-lg text-sm font-semibold hover:border-primary hover:bg-primary/10 transition text-center inline-flex items-center justify-center gap-2">
+                            <i data-lucide="external-link" class="w-4 h-4"></i> Open in New Tab
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- AI Tools Section -->
+    <section id="ai-tools" class="py-24">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-16 scroll-reveal">
+                <h2 class="text-4xl md:text-5xl font-bold mb-4 gradient-text inline-block">AI Tools I Use</h2>
+                <p class="text-gray-400">Part of my workflow for building, debugging, and shipping faster</p>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-6 max-w-4xl mx-auto">
+                <div class="skill-icon flex flex-col items-center gap-3 scroll-reveal">
+                    <div class="w-20 h-20 glass-card rounded-2xl flex items-center justify-center" style="background: radial-gradient(circle at 30% 30%, rgb(16 163 127 / 0.25), transparent 70%);">
+                        <i data-lucide="bot" class="w-9 h-9" style="color: #10a37f;"></i>
+                    </div>
+                    <span class="text-sm font-medium">ChatGPT</span>
+                </div>
+
+                <div class="skill-icon flex flex-col items-center gap-3 scroll-reveal" style="transition-delay: 0.08s">
+                    <div class="w-20 h-20 glass-card rounded-2xl flex items-center justify-center" style="background: radial-gradient(circle at 30% 30%, rgb(217 119 87 / 0.25), transparent 70%);">
+                        <i data-lucide="sparkles" class="w-9 h-9" style="color: #d97757;"></i>
+                    </div>
+                    <span class="text-sm font-medium">Claude</span>
+                </div>
+
+                <div class="skill-icon flex flex-col items-center gap-3 scroll-reveal" style="transition-delay: 0.16s">
+                    <div class="w-20 h-20 glass-card rounded-2xl flex items-center justify-center" style="background: radial-gradient(circle at 30% 30%, rgb(139 92 246 / 0.25), transparent 70%);">
+                        <i data-lucide="orbit" class="w-9 h-9" style="color: #8b5cf6;"></i>
+                    </div>
+                    <span class="text-sm font-medium">Manus</span>
+                </div>
+
+                <div class="skill-icon flex flex-col items-center gap-3 scroll-reveal" style="transition-delay: 0.24s">
+                    <div class="w-20 h-20 glass-card rounded-2xl flex items-center justify-center" style="background: radial-gradient(circle at 30% 30%, rgb(148 163 184 / 0.25), transparent 70%);">
+                        <i data-lucide="zap" class="w-9 h-9" style="color: #e2e8f0;"></i>
+                    </div>
+                    <span class="text-sm font-medium">Grok</span>
+                </div>
+
+                <div class="skill-icon flex flex-col items-center gap-3 scroll-reveal" style="transition-delay: 0.32s">
+                    <div class="w-20 h-20 glass-card rounded-2xl flex items-center justify-center" style="background: radial-gradient(circle at 30% 30%, rgb(59 130 246 / 0.25), transparent 70%);">
+                        <i data-lucide="moon-star" class="w-9 h-9" style="color: #3b82f6;"></i>
+                    </div>
+                    <span class="text-sm font-medium">Kimi</span>
+                </div>
+
+                <div class="skill-icon flex flex-col items-center gap-3 scroll-reveal" style="transition-delay: 0.4s">
+                    <div class="w-20 h-20 glass-card rounded-2xl flex items-center justify-center" style="background: radial-gradient(circle at 30% 30%, rgb(20 184 166 / 0.25), transparent 70%);">
+                        <i data-lucide="terminal" class="w-9 h-9" style="color: #14b8a6;"></i>
+                    </div>
+                    <span class="text-sm font-medium">OpenCode</span>
+                </div>
+
+                <div class="skill-icon flex flex-col items-center gap-3 scroll-reveal" style="transition-delay: 0.48s">
+                    <div class="w-20 h-20 glass-card rounded-2xl flex items-center justify-center" style="background: radial-gradient(circle at 30% 30%, rgb(66 133 244 / 0.25), transparent 70%);">
+                        <i data-lucide="gem" class="w-9 h-9" style="color: #4285f4;"></i>
+                    </div>
+                    <span class="text-sm font-medium">Gemini</span>
+                </div>
+
+                <div class="skill-icon flex flex-col items-center gap-3 scroll-reveal" style="transition-delay: 0.56s">
+                    <div class="w-20 h-20 glass-card rounded-2xl flex items-center justify-center" style="background: radial-gradient(circle at 30% 30%, rgb(37 99 235 / 0.25), transparent 70%);">
+                        <i data-lucide="waves" class="w-9 h-9" style="color: #2563eb;"></i>
+                    </div>
+                    <span class="text-sm font-medium">DeepSeek</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="py-24">
+        <div class="container mx-auto px-6 max-w-4xl">
+            <div class="text-center mb-16 scroll-reveal">
+                <h2 class="text-4xl md:text-5xl font-bold mb-4 gradient-text inline-block">Get In Touch</h2>
+                <p class="text-gray-400">Let's work together on your next project</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-12">
+                <div class="scroll-reveal">
+                    <h3 class="text-2xl font-bold mb-6">Contact Information</h3>
+                    <div class="space-y-6">
+                        <a href="mailto:lmaha9747@gmail.com" class="flex items-center gap-4 group">
+                            <div class="w-12 h-12 rounded-full bg-primary/20 flex items-center justify-center group-hover:bg-primary/30 transition">
+                                <i data-lucide="mail" class="w-5 h-5 text-primary"></i>
+                            </div>
+                            <div>
+                                <p class="text-sm text-gray-400">Email</p>
+                                <p class="font-medium group-hover:text-primary transition">lmaha9747@gmail.com</p>
+                            </div>
+                        </a>
+
+                        <a href="https://wa.me/918015841303" target="_blank" class="flex items-center gap-4 group">
+                            <div class="w-12 h-12 rounded-full bg-green-500/20 flex items-center justify-center group-hover:bg-green-500/30 transition">
+                                <i data-lucide="message-circle" class="w-5 h-5 text-green-500"></i>
+                            </div>
+                            <div>
+                                <p class="text-sm text-gray-400">WhatsApp</p>
+                                <p class="font-medium group-hover:text-green-500 transition">+91 80158 41303</p>
+                            </div>
+                        </a>
+
+                        <a href="https://www.linkedin.com/in/maha-lingam-7001b8296" target="_blank" class="flex items-center gap-4 group">
+                            <div class="w-12 h-12 rounded-full bg-blue-500/20 flex items-center justify-center group-hover:bg-blue-500/30 transition">
+                                <i data-lucide="linkedin" class="w-5 h-5 text-blue-500"></i>
+                            </div>
+                            <div>
+                                <p class="text-sm text-gray-400">LinkedIn</p>
+                                <p class="font-medium group-hover:text-blue-500 transition">Maha Lingam</p>
+                            </div>
+                        </a>
+
+                        <a href="https://instagram.com/just_a_lonivor" target="_blank" class="flex items-center gap-4 group">
+                            <div class="w-12 h-12 rounded-full bg-pink-500/20 flex items-center justify-center group-hover:bg-pink-500/30 transition">
+                                <i data-lucide="instagram" class="w-5 h-5 text-pink-500"></i>
+                            </div>
+                            <div>
+                                <p class="text-sm text-gray-400">Instagram</p>
+                                <p class="font-medium group-hover:text-pink-500 transition">@just_a_lonivor</p>
+                            </div>
+                        </a>
+
+                        <a href="https://github.com/Mahalingam36" target="_blank" class="flex items-center gap-4 group">
+                            <div class="w-12 h-12 rounded-full bg-gray-700/50 flex items-center justify-center group-hover:bg-gray-600/50 transition">
+                                <i data-lucide="github" class="w-5 h-5 text-gray-300"></i>
+                            </div>
+                            <div>
+                                <p class="text-sm text-gray-400">GitHub</p>
+                                <p class="font-medium group-hover:text-gray-300 transition">Mahalingam36</p>
+                            </div>
+                        </a>
+
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-full bg-orange-500/20 flex items-center justify-center">
+                                <i data-lucide="map-pin" class="w-5 h-5 text-orange-500"></i>
+                            </div>
+                            <div>
+                                <p class="text-sm text-gray-400">Location</p>
+                                <p class="font-medium">Srivilliputtur, Tamil Nadu, India</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="scroll-reveal" style="transition-delay: 0.2s">
+                    <form class="glass-card p-8 rounded-2xl space-y-6" onsubmit="event.preventDefault(); alert('Message sent successfully! I will get back to you soon.');">
+                        <div>
+                            <label class="block text-sm font-medium mb-2 text-gray-300">Name</label>
+                            <input type="text" required class="w-full px-4 py-3 rounded-lg bg-white/5 border border-gray-700 focus:border-primary focus:outline-none transition bg-transparent text-white placeholder-gray-500" placeholder="Your name">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2 text-gray-300">Email</label>
+                            <input type="email" required class="w-full px-4 py-3 rounded-lg bg-white/5 border border-gray-700 focus:border-primary focus:outline-none transition bg-transparent text-white placeholder-gray-500" placeholder="your@email.com">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2 text-gray-300">Message</label>
+                            <textarea rows="4" required class="w-full px-4 py-3 rounded-lg bg-white/5 border border-gray-700 focus:border-primary focus:outline-none transition bg-transparent text-white placeholder-gray-500 resize-none" placeholder="Tell me about your project..."></textarea>
+                        </div>
+                        <button type="submit" class="w-full btn-primary py-4 rounded-lg font-semibold text-white flex justify-center items-center gap-2">
+                            Send Message
+                            <i data-lucide="send" class="w-5 h-5"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-8 border-t border-gray-800">
+        <div class="container mx-auto px-6 text-center">
+            <div class="flex justify-center gap-6 mb-4">
+                <a href="https://github.com/Mahalingam36" target="_blank" class="text-gray-500 hover:text-white transition">
+                    <i data-lucide="github" class="w-5 h-5"></i>
+                </a>
+                <a href="https://www.linkedin.com/in/maha-lingam-7001b8296" target="_blank" class="text-gray-500 hover:text-white transition">
+                    <i data-lucide="linkedin" class="w-5 h-5"></i>
+                </a>
+                <a href="https://instagram.com/just_a_lonivor" target="_blank" class="text-gray-500 hover:text-white transition">
+                    <i data-lucide="instagram" class="w-5 h-5"></i>
+                </a>
+                <a href="mailto:lmaha9747@gmail.com" class="text-gray-500 hover:text-white transition">
+                    <i data-lucide="mail" class="w-5 h-5"></i>
+                </a>
+            </div>
+            <p class="text-gray-600 text-sm">
+                © 2024 Maha Lingam. All rights reserved. Built with passion & code.
+            </p>
+        </div>
+    </footer>
+
+    
+    <script src="main.js"></script>
+</body>
+</html>
